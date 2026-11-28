@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import Boton from "../atoms/Boton";
-import { cerrarSesion } from "../../service/usuarioService";
+import { cerrarSesion, consultarSesion } from "../../service/usuarioService";
 
 export default function Navbar({ totalProductos }) {
   const [usuario, setUsuario] = useState(null);
@@ -13,16 +13,14 @@ export default function Navbar({ totalProductos }) {
 
   useEffect(() => {
     setMenuAbierto(false);
-    const sesionGuardada = localStorage.getItem("sv_sesion") || localStorage.getItem("usuarioSesion");
-    if (sesionGuardada) {
-      try {
-        setUsuario(JSON.parse(sesionGuardada));
-      } catch (e) {
-        setUsuario(null);
-      }
-    } else {
-      setUsuario(null);
-    }
+    const controller = new AbortController();
+    setUsuario(null);
+    consultarSesion(controller.signal).then(perfil => {
+      if (!controller.signal.aborted) setUsuario(perfil);
+    }).catch(() => {
+      if (!controller.signal.aborted) setUsuario(null);
+    });
+    return () => controller.abort();
   }, [location.pathname]);
 
   const manejarCerrarSesion = () => {

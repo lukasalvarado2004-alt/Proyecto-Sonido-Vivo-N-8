@@ -30,7 +30,7 @@ function ConfirmarCompra({ titulo }) {
   });
 
   useEffect(() => {
-    const sesion = localStorage.getItem("sv_sesion");
+    const sesion = sessionStorage.getItem("sv_sesion");
     if (sesion) {
       const user = JSON.parse(sesion);
       setFormulario(p => ({

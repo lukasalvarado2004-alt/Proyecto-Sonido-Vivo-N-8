@@ -3,7 +3,7 @@ import PlantillaAdmin from '../components/templates/PlantillaAdmin';
 import ControlSolicitudes from '../components/organisms/ControlSolicitudes';
 import TablaStockVentas from '../components/organisms/TablaStockVentas';
 import { useProductos } from '../context/ProductosContext';
-import { useMisPedidos } from '../hooks/useMisPedidos';
+import { usePedidosGestion } from '../hooks/useMisPedidos';
 import { obtenerMensajeError } from '../services/obtenerMensajeError';
 import EncabezadoPanel from '../components/molecules/EncabezadoPanel';
 
@@ -11,7 +11,7 @@ export default function PanelVentas({ titulo }) {
   const { productos, error: errorCatalogo, actualizarStockProducto } = useProductos();
 
   
-  const { pedidos, mensaje } = useMisPedidos();
+  const { pedidos, mensaje } = usePedidosGestion();
   const [error, setError] = useState('');
   const solicitudes = pedidos.map(p => ({
     id: p.idPedido, codigo: p.codigoSeguimiento, cliente: p.idUsuario,

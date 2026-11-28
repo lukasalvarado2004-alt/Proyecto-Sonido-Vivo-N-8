@@ -45,6 +45,8 @@ function TarjetaProducto(props) {
             {props.marca} {props.modelo && `· ${props.modelo}`}
           </p>
 
+          {props.descripcion && <p className="card-text text-dark text-break mb-2">{props.descripcion}</p>}
+
           <div className="mt-auto mb-2">
             <Precio monto={props.precio} precioAnterior={props.precioAnterior} />
           </div>

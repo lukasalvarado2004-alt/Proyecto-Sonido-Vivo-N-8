@@ -40,6 +40,6 @@ En `sonidoVivo/.env`, las URL de usuarios, productos y pedidos se configuran con
 
 El catálogo consulta `GET /productos`. La administración crea, actualiza y elimina productos con su ID de base de datos. El campo de categoría requiere un ID existente. Las categorías de demostración del panel se guardan en el navegador.
 
-La confirmación envía `POST /pedidos` con dirección y pares de ID de producto y cantidad. El backend calcula el precio y descuenta stock. Seguimiento y paneles consultan `GET /pedidos` con el JWT de la sesión. El backend entrega los pedidos propios de la cuenta y carece de rutas para listar todas las ventas o cambiar el estado de despacho.
+La confirmación envía `POST /pedidos` con dirección y pares de ID de producto y cantidad. El backend calcula el precio y descuenta stock. Seguimiento consulta `/pedidos`. Los paneles de administración y ventas consultan `/pedidos/gestion`, protegido por rol. El selector de categorías usa `/productos/categorias`.
 
 El carrito de esta versión empieza vacío para evitar reutilizar los códigos de los productos de demostración.

@@ -22,18 +22,41 @@ export async function crearUsuario(datos) {
 }
 export const registrarUsuario = crearUsuario;
 
+export async function consultarSesion(signal) {
+  const token = sessionStorage.getItem('sv_token');
+  localStorage.removeItem('sv_sesion');
+  localStorage.removeItem('usuarioSesion');
+  if (!token) {
+    sessionStorage.removeItem('sv_sesion');
+    return null;
+  }
+  try {
+    const { data } = await api.get('/auth/me', { signal });
+    if (signal?.aborted || sessionStorage.getItem('sv_token') !== token) return null;
+    const usuario = normalizarUsuario(data);
+    sessionStorage.setItem('sv_sesion', JSON.stringify(usuario));
+    return usuario;
+  } catch (error) {
+    if (signal?.aborted || sessionStorage.getItem('sv_token') !== token) return null;
+    if ([401, 404].includes(error.response?.status)) {
+      cerrarSesion();
+      return null;
+    }
+    throw error;
+  }
+}
+
 export async function autenticarUsuario(correo, contrasena) {
   const respuesta = await api.post('/auth/login', { correo: correo.trim().toLowerCase(), contrasena });
   const token = respuesta.data.token ?? respuesta.data.accessToken;
   if (!token) throw new Error('La API no entregó un token.');
   sessionStorage.setItem('sv_token', token);
   try {
-    const perfil = await api.get('/auth/me');
-    const usuario = normalizarUsuario(perfil.data);
-    localStorage.setItem('sv_sesion', JSON.stringify(usuario));
+    const usuario = await consultarSesion();
+    if (!usuario) throw new Error('La sesión ya no es válida.');
     return { exito: true, usuario };
   } catch (error) {
-    cerrarSesion();
+    if (sessionStorage.getItem('sv_token') === token) cerrarSesion();
     throw error;
   }
 }
@@ -50,6 +73,7 @@ export async function eliminarUsuario(id) {
 }
 export function cerrarSesion() {
   sessionStorage.removeItem('sv_token');
+  sessionStorage.removeItem('sv_sesion');
   localStorage.removeItem('sv_sesion');
   localStorage.removeItem('usuarioSesion');
 }

@@ -1,7 +1,7 @@
 // src/routes/RutaProtegida.jsx
 import React, { useEffect, useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
-import { api } from '../services/api';
+import { consultarSesion } from '../service/usuarioService';
 import AccesoDenegado from '../pages/AccesoDenegado';
 
 export default function RutaProtegida({ roles }) {
@@ -9,23 +9,14 @@ export default function RutaProtegida({ roles }) {
   const [acceso, setAcceso] = useState({ estado: 'cargando' });
 
   useEffect(() => {
-    if (!sessionStorage.getItem('sv_token')) {
-      setAcceso({ estado: 'sinSesion' });
-      return;
-    }
 
     const controller = new AbortController();
 
     async function consultarPerfil() {
       try {
-        const { data } = await api.get('/auth/me', {
-          signal: controller.signal,
-        });
-
+        const perfil = await consultarSesion(controller.signal);
         if (controller.signal.aborted) return;
-
-        const rol = String(data?.rol ?? '').trim().toLowerCase();
-        setAcceso({ estado: 'autenticado', rol });
+        setAcceso(perfil ? { estado: 'autenticado', rol: perfil.rol } : { estado: 'sinSesion' });
       } catch (error) {
         if (controller.signal.aborted) return;
 

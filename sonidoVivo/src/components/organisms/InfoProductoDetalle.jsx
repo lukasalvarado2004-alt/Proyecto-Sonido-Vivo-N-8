@@ -48,7 +48,7 @@ export default function InfoProductoDetalle(props) {
             <Precio monto={producto.precio} />
           </div>
 
-          <p className="lh-base text-body mb-4">
+          <p className="lh-base text-light text-break mb-4">
             {producto.descripcion || 'Sin descripción disponible para este producto.'}
           </p>
         </div>

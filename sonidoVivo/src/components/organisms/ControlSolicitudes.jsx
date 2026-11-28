@@ -4,7 +4,7 @@ export default function ControlSolicitudes(props) {
   const solicitudes = props.solicitudes || [];
   return (
     <div className="card bg-dark text-light border-secondary p-4">
-      <h3 className="h4 text-warning mb-4"> Pedidos de esta cuenta</h3>
+      <h3 className="h4 text-warning mb-4"> Pedidos de todos los clientes</h3>
 
       {solicitudes.length === 0 ? (
         <p className="text-secondary">No hay solicitudes pendientes.</p>

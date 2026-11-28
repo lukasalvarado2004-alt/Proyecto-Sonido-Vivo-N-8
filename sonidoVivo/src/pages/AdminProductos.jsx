@@ -15,8 +15,9 @@ import TablaCategoria from '../components/organisms/TablaCategoria';
 import { ResumenPedido } from '../components/molecules/ResumenPedido';
 import EncabezadoPanel from '../components/molecules/EncabezadoPanel';
 import * as usuarioService from '../service/usuarioService.js';
+import { listarCategoriasCatalogo } from '../service/productoService';
 import * as categoriaService from '../service/categoriaService.js';
-import { useMisPedidos } from '../hooks/useMisPedidos';
+import { usePedidosGestion } from '../hooks/useMisPedidos';
 import { resumenPedido } from '../service/pedidoService';
 
 import { 
@@ -44,10 +45,25 @@ export default function AdminProductos({ titulo }) {
   const [guardandoProducto, setGuardandoProducto] = useState(false);
   const [idEnEdicion, setIdEnEdicion] = useState(null);
   const [errores, setErrores] = useState({});
+  const [categoriasCatalogo, setCategoriasCatalogo] = useState([]);
+  const [estadoCategorias, setEstadoCategorias] = useState('Cargando categorías…');
+  useEffect(() => {
+    const controller = new AbortController();
+    listarCategoriasCatalogo(controller.signal).then(lista => {
+      if (controller.signal.aborted) return;
+      setCategoriasCatalogo(lista);
+      setEstadoCategorias(lista.length ? '' : 'No hay categorías registradas.');
+    }).catch(error => {
+      if (!controller.signal.aborted) setEstadoCategorias(obtenerMensajeError(error));
+    });
+    return () => controller.abort();
+  }, []);
   const [categoria, setCategoria] = useState('');
   const [nombre, setNombre] = useState('');
   const [stock, setStock] = useState('');
   const [precio, setPrecio] = useState('');
+  const [marca, setMarca] = useState('');
+  const [modelo, setModelo] = useState('');
   const [descripcion, setDescripcion] = useState('');
   const [imagen, setImagen] = useState('');
 
@@ -80,7 +96,7 @@ export default function AdminProductos({ titulo }) {
   const [usrContrasena, setUsrContrasena] = useState('');
   const [usrConfirmarContrasena, setUsrConfirmarContrasena] = useState('');
 
-  const { pedidos, mensaje: mensajePedidos } = useMisPedidos();
+  const { pedidos, mensaje: mensajePedidos } = usePedidosGestion();
   const compras = pedidos.map(p => resumenPedido(p, productos));
 
   function activarEdicionCategoria(cat) {
@@ -134,6 +150,8 @@ export default function AdminProductos({ titulo }) {
     setNombre(p.nombre || '');
     setStock(String(p.stock ?? ''));
     setPrecio(String(p.precio ?? ''));
+    setMarca(p.marca ?? '');
+    setModelo(p.modelo ?? '');
     setDescripcion(p.descripcion || '');
     setImagen(p.imagen || '');
     setErrores({});
@@ -143,6 +161,7 @@ export default function AdminProductos({ titulo }) {
     setErrorGeneral('');
     setIdEnEdicion(null);
     setCategoria(''); setNombre(''); 
+    setMarca(''); setModelo('');
     setStock(''); setPrecio(''); setDescripcion(''); setImagen('');
     setErrores({});
   }
@@ -152,15 +171,17 @@ export default function AdminProductos({ titulo }) {
     setErrorGeneral('');
     if (guardandoProducto) return;
     const fallos = {};
-    if (!Number.isSafeInteger(Number(categoria)) || Number(categoria) < 1) fallos.categoria = 'Ingresa el ID de una categoría existente.';
+    if (!Number.isSafeInteger(Number(categoria)) || Number(categoria) < 1) fallos.categoria = 'Selecciona una categoría.';
     if (nombre.trim().length < 2 || nombre.trim().length > 150) fallos.nombre = 'Ingresa de 2 a 150 caracteres.';
     if (stock === '' || !Number.isInteger(Number(stock)) || Number(stock) < 0) fallos.stock = 'Ingresa un entero desde cero.';
     if (!/^\d{1,8}(\.\d{1,2})?$/.test(precio) || Number(precio) <= 0) fallos.precio = 'Precio positivo, hasta 8 enteros y 2 decimales.';
+    if (new TextEncoder().encode(marca.trim()).length > 200) fallos.marca = 'Máximo 200 bytes.';
+    if (new TextEncoder().encode(modelo.trim()).length > 200) fallos.modelo = 'Máximo 200 bytes.';
     if (descripcion.trim().length > 500) fallos.descripcion = 'Máximo 500 caracteres.';
     if (imagen.trim().length > 255) fallos.imagen = 'Máximo 255 caracteres.';
     setErrores(fallos);
     if (Object.keys(fallos).length) return;
-    const datos = { idCategoria: Number(categoria), nombre: nombre.trim(), stock: Number(stock),
+    const datos = { idCategoria: Number(categoria), nombre: nombre.trim(), marca: marca.trim(), modelo: modelo.trim(), stock: Number(stock),
       precio: Number(precio), descripcion: descripcion.trim(), imagen: imagen.trim() };
     setGuardandoProducto(true);
     try {
@@ -270,7 +291,8 @@ export default function AdminProductos({ titulo }) {
           </div>
           <div className="col-md-5">
             <FormularioProducto
-              guardando={guardandoProducto} categoriasCatalogo={Array.from(new Map(productos.map(p => [p.idCategoria, p.categoria])))}
+              guardando={guardandoProducto} categoriasCatalogo={categoriasCatalogo} estadoCategorias={estadoCategorias}
+              marca={marca} setMarca={setMarca} modelo={modelo} setModelo={setModelo}
               categoria={categoria} setCategoria={setCategoria} nombre={nombre} setNombre={setNombre} stock={stock} setStock={setStock} precio={precio} setPrecio={setPrecio} descripcion={descripcion} setDescripcion={setDescripcion} imagen={imagen} setImagen={setImagen} idEnEdicion={idEnEdicion} errores={errores} setErrores={setErrores} onGuardar={guardarProducto} onCancelar={cancelarEdicion}
             />
           </div>
@@ -327,7 +349,7 @@ export default function AdminProductos({ titulo }) {
 
         <div className="row g-4 text-dark pt-2">
           <div className="col-12">
-            <h4 className="text-white border-bottom border-secondary pb-2">Pedidos de esta cuenta</h4>
+            <h4 className="text-white border-bottom border-secondary pb-2">Pedidos de todos los clientes</h4>
           </div>
           <div className="col-md-6">
             {compras.length === 0 ? (

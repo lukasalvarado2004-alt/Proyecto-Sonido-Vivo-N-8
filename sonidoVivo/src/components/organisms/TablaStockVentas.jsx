@@ -1,3 +1,4 @@
+import CampoStock from '../atoms/CampoStock';
 import React, { useState } from 'react';
 
 export default function TablaStockVentas(props) {
@@ -15,9 +16,10 @@ export default function TablaStockVentas(props) {
 
   const manejarGuardar = async (prod, key) => {
     const valorInput = stocksLocales[key];
-    const nuevoStock = valorInput !== undefined ? parseInt(valorInput, 10) : parseInt(prod.stock, 10);
+    if (valorInput === '') return;
+    const nuevoStock = Number(valorInput ?? prod.stock);
 
-    if (!isNaN(nuevoStock) && nuevoStock >= 0) {
+    if (Number.isInteger(nuevoStock) && nuevoStock >= 0) {
       const idParaGuardar = prod.id || prod.codigo;
       if (typeof onActualizarStock === 'function') {
         if (!await onActualizarStock(idParaGuardar, nuevoStock)) return;
@@ -72,16 +74,16 @@ export default function TablaStockVentas(props) {
                     </td>
                     <td>
                       <div className="d-flex gap-2">
-                        <input
-                          type="number"
-                          min="0"
+                        <CampoStock
+                          aria-label={"Stock de " + prod.nombre}
                           className="form-control form-control-sm bg-light text-dark border-secondary"
-                          value={valorInput}
-                          onChange={(e) => manejarCambioInput(key, e.target.value)}
+                          valor={valorInput}
+                          alCambiar={valor => manejarCambioInput(key, valor)}
                         />
                         <button
                           type="button"
                           className="btn btn-primary btn-sm fw-bold px-3"
+                          disabled={valorInput === ''}
                           onClick={() => manejarGuardar(prod, key)}
                         >
                           Guardar

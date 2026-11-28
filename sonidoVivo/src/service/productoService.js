@@ -3,8 +3,8 @@ import { productosApi } from '../services/api';
 function desdeAPI(p) {
   return { ...p, codigo: p.id, categoria: p.nombreCategoria, imagen: p.imagenUrl || '' };
 }
-function entrada({ idCategoria, nombre, descripcion, precio, stock, imagen }) {
-  return { idCategoria: Number(idCategoria), nombre, descripcion, precio, stock, imagenUrl: imagen || null };
+function entrada({ idCategoria, nombre, marca, modelo, descripcion, precio, stock, imagen }) {
+  return { idCategoria: Number(idCategoria), nombre, marca, modelo, descripcion, precio, stock, imagenUrl: imagen || null };
 }
 export async function listarProductos(signal) {
   const { data } = await productosApi.get('/productos', { signal });
@@ -20,4 +20,9 @@ export async function actualizarProducto(id, datos) {
 }
 export async function eliminarProducto(id) {
   await productosApi.delete(`/productos/${id}`);
+}
+
+export async function listarCategoriasCatalogo(signal) {
+  const { data } = await productosApi.get('/productos/categorias', { signal });
+  return data;
 }

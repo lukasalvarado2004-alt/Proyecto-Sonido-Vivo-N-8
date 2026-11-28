@@ -19,3 +19,8 @@ export function resumenPedido(pedido, productos, cliente = {}) {
     }))
   };
 }
+
+export async function listarPedidosGestion(signal) {
+  const { data } = await pedidosApi.get('/pedidos/gestion', { signal });
+  return data;
+}

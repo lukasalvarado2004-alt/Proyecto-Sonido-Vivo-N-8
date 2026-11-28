@@ -21,6 +21,7 @@ function CatalogoProducto(props) {
               id={idActual}
               imagen={p.imagen}
               nombre={p.nombre}
+              descripcion={p.descripcion}
               marca={p.marca}
               modelo={p.modelo}
               stock={p.stock}
