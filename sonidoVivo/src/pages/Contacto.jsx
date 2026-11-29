@@ -3,8 +3,8 @@ import PlantillaPublica from '../components/templates/PlantillaPublica';
 import FormularioContacto from '../components/organisms/FormularioContacto';
 import { useTituloPagina } from '../hooks/useTituloPagina';
 
-export default function Contacto({ titulo }) {
-  useTituloPagina(titulo);
+export default function Contacto(props) {
+  useTituloPagina(props.titulo);
 
   return (
     <PlantillaPublica>

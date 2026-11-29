@@ -3,7 +3,7 @@ import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import Boton from "../atoms/Boton";
 import { cerrarSesion, consultarSesion } from "../../service/usuarioService";
 
-export default function Navbar({ totalProductos }) {
+export default function Navbar(props) {
   const [usuario, setUsuario] = useState(null);
   const [menuAbierto, setMenuAbierto] = useState(false);
   const navigate = useNavigate();
@@ -60,9 +60,9 @@ export default function Navbar({ totalProductos }) {
 
         <NavLink to="/carrito" className="btn btn-outline-warning d-inline-flex align-items-center gap-1">
           🛒 Carrito
-          {totalProductos > 0 && (
+          {props.totalProductos > 0 && (
             <span className="badge bg-warning text-dark ms-1 fw-bold rounded-circle d-inline-flex align-items-center justify-content-center navbar-badge-carrito">
-              {totalProductos}
+              {props.totalProductos}
             </span>
           )}
         </NavLink>

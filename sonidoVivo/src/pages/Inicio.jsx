@@ -8,7 +8,7 @@ import { useProductos } from '../context/ProductosContext';
 import { useTituloPagina } from '../hooks/useTituloPagina';
 import { filtrarProductos } from '../utils/filtrarProductos';
 
-export default function Inicio({ titulo }) {
+export default function Inicio(props) {
   const productosCtx = useProductos();
   const todosLosProductos = productosCtx.productos || [];
 
@@ -16,7 +16,7 @@ export default function Inicio({ titulo }) {
   const [busquedaAplicada, setBusquedaAplicada] = useState('');
   const [categoriaSeleccionada, setCategoriaSeleccionada] = useState('todas');
 
-  useTituloPagina(titulo);
+  useTituloPagina(props.titulo);
 
   const categoriasUnicas = Array.from(
     new Set(todosLosProductos.map((p) => p.categoria).filter(Boolean))

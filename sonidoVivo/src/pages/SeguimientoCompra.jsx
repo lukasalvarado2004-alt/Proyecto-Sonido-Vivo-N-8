@@ -8,8 +8,8 @@ import Boton from "../components/atoms/Boton";
 
 import { useMisPedidos } from '../hooks/useMisPedidos';
 
-function SeguimientoCompra({ titulo }) {
-  useTituloPagina(titulo);
+function SeguimientoCompra(props) {
+  useTituloPagina(props.titulo);
   const navigate = useNavigate();
   
   const { pedidos, mensaje } = useMisPedidos();

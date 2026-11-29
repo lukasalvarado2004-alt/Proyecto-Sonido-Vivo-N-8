@@ -4,7 +4,7 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { consultarSesion } from '../service/usuarioService';
 import AccesoDenegado from '../pages/AccesoDenegado';
 
-export default function RutaProtegida({ roles }) {
+export default function RutaProtegida(props) {
   const location = useLocation();
   const [acceso, setAcceso] = useState({ estado: 'cargando' });
 
@@ -56,7 +56,7 @@ export default function RutaProtegida({ roles }) {
     );
   }
 
-  if (acceso.estado === 'denegado' || (roles && !roles.includes(acceso.rol))) {
+  if (acceso.estado === 'denegado' || (props.roles && !props.roles.includes(acceso.rol))) {
     return <AccesoDenegado rutaCatalogo="/catalogo" />;
   }
 

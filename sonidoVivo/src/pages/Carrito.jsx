@@ -4,10 +4,10 @@ import PlantillaPublica from "../components/templates/PlantillaPublica";
 import VisualCarrito from "../components/organisms/VisualCarrito";
 import { useTituloPagina } from '../hooks/useTituloPagina';
 
-function Carrito({ titulo }) {
+function Carrito(props) {
   const navigate = useNavigate();
 
-  useTituloPagina(titulo);
+  useTituloPagina(props.titulo);
 
   function manejarFinalizarPago() {
     navigate("/confirmar-compra"); 

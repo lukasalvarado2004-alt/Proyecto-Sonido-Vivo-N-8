@@ -3,7 +3,6 @@ import Tabla from '../atoms/Tabla';
 import Boton from '../atoms/Boton';
 
 export default function TablaCategoria(props) {
-  const { categorias = [], onActivarEdicion, onEliminar } = props;
 
   const columnas = [
     { titulo: 'N°' },
@@ -17,8 +16,8 @@ export default function TablaCategoria(props) {
 
       <div className="tabla-scroll-admin table-responsive">
         <Tabla columnas={columnas}>
-          {categorias.length > 0 ? (
-            categorias.map((cat, idx) => (
+          {(props.categorias === undefined ? [] : props.categorias).length > 0 ? (
+            (props.categorias === undefined ? [] : props.categorias).map((cat, idx) => (
               <tr key={cat}>
                 <td className="fw-bold small">{idx + 1}</td>
                 <td className="fw-semibold">{cat}</td>
@@ -28,13 +27,13 @@ export default function TablaCategoria(props) {
                       tipo="button"
                       variante="purple"
                       textoBoton="Editar"
-                      alHacerClic={() => onActivarEdicion(cat)}
+                      alHacerClic={() => props.onActivarEdicion(cat)}
                     />
                     <Boton
                       tipo="button"
                       variante="danger"
                       textoBoton="Eliminar"
-                      alHacerClic={() => onEliminar(cat)}
+                      alHacerClic={() => props.onEliminar(cat)}
                     />
                   </div>
                 </td>

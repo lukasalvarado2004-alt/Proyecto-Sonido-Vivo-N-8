@@ -29,7 +29,7 @@ import {
   validarNombreCategoria
 } from '../utils/validaciones.js';
 
-export default function AdminProductos({ titulo }) {
+export default function AdminProductos(props) {
   const { productos, error: errorCatalogo, crear, actualizar, eliminar } = useProductos();
 
   const [umbralStock] = useState(5);
@@ -279,7 +279,7 @@ export default function AdminProductos({ titulo }) {
         
         {errorCatalogo && <p role="alert">{errorCatalogo}</p>}
         <EncabezadoPanel 
-          titulo={titulo} 
+          titulo={props.titulo} 
           subtitulo="Gestión de Productos, Categorías, Usuarios, Ítems Críticos y Pedidos" 
         />  
 

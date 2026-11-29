@@ -11,7 +11,7 @@ import { autenticarUsuario } from '../service/usuarioService';
 import { obtenerMensajeError } from '../services/obtenerMensajeError';
 import { validarCorreo, validarContrasena } from '../utils/validaciones.js';
 
-export default function Login({ onLoginExitoso }) {
+export default function Login(props) {
   const [correo, setCorreo] = useState('');
   const [contrasena, setContrasena] = useState('');
 
@@ -50,8 +50,8 @@ export default function Login({ onLoginExitoso }) {
     }
     setEnviando(false);
 
-    if (onLoginExitoso) {
-      onLoginExitoso(resultado.usuario);
+    if (props.onLoginExitoso) {
+      props.onLoginExitoso(resultado.usuario);
     }
 
    

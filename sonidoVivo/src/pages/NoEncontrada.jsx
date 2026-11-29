@@ -4,9 +4,9 @@ import PlantillaPublica from "../components/templates/PlantillaPublica";
 import Boton from "../components/atoms/Boton";
 import { useTituloPagina } from "../hooks/useTituloPagina";
 
-export default function NoEncontrada({ titulo }) {
+export default function NoEncontrada(props) {
   const navigate = useNavigate();
-  useTituloPagina(titulo);
+  useTituloPagina(props.titulo);
 
   return (
     <PlantillaPublica>

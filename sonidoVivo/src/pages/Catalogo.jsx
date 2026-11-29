@@ -8,14 +8,14 @@ import { useTituloPagina } from '../hooks/useTituloPagina';
 import { useProductos } from '../context/ProductosContext';
 import { filtrarPorCategoria } from '../utils/filtrarProductos';
 
-function Catalogo({ titulo }) {
+function Catalogo(props) {
   const productosCtx = useProductos();
   const todosLosProductos = productosCtx.productos || [];
 
   // Estado para la categoría seleccionada
   const [categoriaSeleccionada, setCategoriaSeleccionada] = useState("todas");
 
-  useTituloPagina(titulo);
+  useTituloPagina(props.titulo);
 
   // Extraemos dinámicamente la lista de categorías únicas sin duplicados
   const categoriasUnicas = Array.from(

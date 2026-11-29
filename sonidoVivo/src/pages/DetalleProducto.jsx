@@ -6,7 +6,7 @@ import PlantillaPublica from '../components/templates/PlantillaPublica';
 import Boton from '../components/atoms/Boton';
 import { useProductos } from '../context/ProductosContext';
 
-export default function DetalleProducto({ rutaCatalogo }) {
+export default function DetalleProducto(props) {
   const params = useParams();
   const navigate = useNavigate();
   const { productos, cargando, error, recargarProductos } = useProductos();
@@ -32,7 +32,7 @@ export default function DetalleProducto({ rutaCatalogo }) {
             <p className="text-white-50 mb-4">El producto que buscas no existe o fue removido del catálogo.</p>
             <Boton 
               textoBoton="Volver al Catálogo" 
-              alHacerClic={() => navigate(rutaCatalogo)} 
+              alHacerClic={() => navigate(props.rutaCatalogo)} 
               variante="warning" 
             />
           </div>

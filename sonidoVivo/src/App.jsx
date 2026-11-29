@@ -23,11 +23,11 @@ import NoEncontrada from './pages/NoEncontrada';
 const rolesAdmin = ['admin', 'administrador'];
 const rolesVentas = [...rolesAdmin, 'ventas', 'vendedor'];
 
-export default function App({ basename }) {
+export default function App(props) {
   return (
     <ProductosProvider>
       <ContenidoCarritoProvider>
-        <BrowserRouter basename={basename}>
+        <BrowserRouter basename={props.basename}>
           <Routes>
             {/* Rutas públicas */}
             <Route path="/" element={<Inicio titulo="Inicio" />} />

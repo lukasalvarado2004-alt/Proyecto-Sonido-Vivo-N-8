@@ -2,22 +2,55 @@ import { describe, it, expect } from 'vitest'
 import { validarCorreo, validarContrasena } from './validaciones'
 
 describe('Validaciones de Formulario', () => {
-  //  TEST FALLIDO
+
+  // TEST FALLIDO
   it('1. retorna mensaje de error si el correo no incluye @', () => {
-  
-    expect(validarCorreo('correo-invalido')).toBe('El correo esta mal')
+
+    // Arrange
+    const correo = 'correo-invalido'
+    const mensajeEsperado = 'El correo esta mal'
+
+    // Act
+    const resultado = validarCorreo(correo)
+
+    // Assert
+    expect(resultado).toBe(mensajeEsperado)
   })
 
-
   it('2. retorna texto vacio si el correo es valido', () => {
-    expect(validarCorreo('juan@correo.cl')).toBe('')
+
+    // Arrange
+    const correo = 'juan@correo.cl'
+
+    // Act
+    const resultado = validarCorreo(correo)
+
+    // Assert
+    expect(resultado).toBe('')
   })
 
   it('3. retorna mensaje de error si la contraseña esta vacia', () => {
-    expect(validarContrasena('')).not.toBe('')
+
+    // Arrange
+    const contrasena = ''
+
+    // Act
+    const resultado = validarContrasena(contrasena)
+
+    // Assert
+    expect(resultado).not.toBe('')
   })
 
   it('4. retorna texto vacio si la contraseña es valida', () => {
-    expect(validarContrasena('123456')).toBe('')
+
+    // Arrange
+    const contrasena = '123456'
+
+    // Act
+    const resultado = validarContrasena(contrasena)
+
+    // Assert
+    expect(resultado).toBe('')
   })
+
 })

@@ -16,7 +16,7 @@ import {
   validarConfirmarContrasena 
 } from '../utils/validaciones.js';
 
-export default function Registro({ onRegistroExitoso }) {
+export default function Registro(props) {
   const [nombre, setNombre] = useState('');
   const [correo, setCorreo] = useState('');
   const [contrasena, setContrasena] = useState('');
@@ -65,8 +65,8 @@ export default function Registro({ onRegistroExitoso }) {
     }
     setEnviando(false);
 
-    if (onRegistroExitoso) {
-      onRegistroExitoso(correo);
+    if (props.onRegistroExitoso) {
+      props.onRegistroExitoso(correo);
     }
 
     navigate('/login'); 

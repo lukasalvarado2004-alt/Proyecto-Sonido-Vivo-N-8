@@ -13,7 +13,7 @@ import { ResumenPedido } from "../components/molecules/ResumenPedido";
 import { crearPedido, resumenPedido } from '../service/pedidoService';
 import { obtenerMensajeError } from '../services/obtenerMensajeError';
 
-function ConfirmarCompra({ titulo }) {
+function ConfirmarCompra(props) {
   const { items, precioTotal, vaciarCarrito } = useContenidoCarrito();
   const { recargarProductos } = useProductos();
   
@@ -21,7 +21,7 @@ function ConfirmarCompra({ titulo }) {
   const [errores, setErrores] = useState({});
   const [compraExitosa, setCompraExitosa] = useState(false);
   const navigate = useNavigate();
-  useTituloPagina(titulo);
+  useTituloPagina(props.titulo);
 
   const [datosOrdenFinal, setDatosOrdenFinal] = useState(null);
 

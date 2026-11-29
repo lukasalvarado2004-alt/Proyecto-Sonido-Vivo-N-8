@@ -3,7 +3,6 @@ import Tabla from '../atoms/Tabla';
 import Boton from '../atoms/Boton';
 
 export default function TablaProductos(props) {
-  const { productos = [], umbralStock = 5, onActivarEdicion, onEliminar } = props;
 
   const columnas = [
     { id: 'col-codigo', titulo: 'Código' },
@@ -19,9 +18,9 @@ export default function TablaProductos(props) {
 
       <div className="tabla-scroll-admin table-responsive">
         <Tabla columnas={columnas}>
-          {productos.map((p) => {
+          {(props.productos === undefined ? [] : props.productos).map((p) => {
             const stock = Number(p.stock ?? 0);
-            const esCritico = stock <= Number(umbralStock);
+            const esCritico = stock <= Number((props.umbralStock === undefined ? 5 : props.umbralStock));
             const claveUnica = p.id || p.codigo;
 
             return (
@@ -42,13 +41,13 @@ export default function TablaProductos(props) {
                       tipo="button"
                       variante="purple"
                       textoBoton="Editar"
-                      alHacerClic={() => onActivarEdicion(p)}
+                      alHacerClic={() => props.onActivarEdicion(p)}
                     />
                     <Boton
                       tipo="button"
                       variante="danger"
                       textoBoton="Eliminar"
-                      alHacerClic={() => onEliminar(p.id ?? p.codigo)}
+                      alHacerClic={() => props.onEliminar(p.id ?? p.codigo)}
                     />
                   </div>
                 </td>

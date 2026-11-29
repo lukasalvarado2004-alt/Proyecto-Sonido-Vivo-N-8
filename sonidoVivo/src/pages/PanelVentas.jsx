@@ -7,7 +7,7 @@ import { usePedidosGestion } from '../hooks/useMisPedidos';
 import { obtenerMensajeError } from '../services/obtenerMensajeError';
 import EncabezadoPanel from '../components/molecules/EncabezadoPanel';
 
-export default function PanelVentas({ titulo }) {
+export default function PanelVentas(props) {
   const { productos, error: errorCatalogo, actualizarStockProducto } = useProductos();
 
   
@@ -33,7 +33,7 @@ export default function PanelVentas({ titulo }) {
       <div className="container py-2 d-flex flex-column gap-4">
         {errorCatalogo && <p role="alert">{errorCatalogo}</p>}
         <EncabezadoPanel 
-          titulo={titulo} 
+          titulo={props.titulo} 
           subtitulo="Gestión de Solicitudes de Despacho, Control de Envíos e Inventario de Stock" 
         />
 

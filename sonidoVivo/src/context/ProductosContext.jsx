@@ -4,7 +4,7 @@ import { obtenerMensajeError } from '../services/obtenerMensajeError';
 
 const ProductosContext = createContext(null);
 
-export function ProductosProvider({ children }) {
+export function ProductosProvider(props) {
   const [productos, setProductos] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
@@ -47,7 +47,7 @@ export function ProductosProvider({ children }) {
     return actualizar(id, { ...producto, stock });
   }
   return <ProductosContext.Provider value={{ productos, cargando, error, crear, actualizar,
-    eliminar, actualizarStockProducto, recargarProductos }}>{children}</ProductosContext.Provider>;
+    eliminar, actualizarStockProducto, recargarProductos }}>{props.children}</ProductosContext.Provider>;
 }
 export function useProductos() {
   return useContext(ProductosContext);
