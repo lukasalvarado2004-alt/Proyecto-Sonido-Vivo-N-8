@@ -1,54 +1,28 @@
-import productosIniciales from '../data/Productos.json';
+import { productosApi } from '../services/api';
 
-const CLAVE = 'categorias';
+const RUTA = '/productos/categorias';
 
-const categoriasPorDefecto = Array.from(
-  new Set(productosIniciales.map((p) => p.categoria).filter(Boolean))
-);
-
-function leer() {
-  const guardado = localStorage.getItem(CLAVE);
-  if (!guardado) {
-    localStorage.setItem(CLAVE, JSON.stringify(categoriasPorDefecto));
-    return [...categoriasPorDefecto];
-  }
-  try {
-    return JSON.parse(guardado);
-  } catch (e) {
-    return [...categoriasPorDefecto];
-  }
+export async function listarCategorias(signal) {
+    const { data } = await productosApi.get(RUTA, { signal });
+    return data;
 }
 
-function guardar(lista) {
-  localStorage.setItem(CLAVE, JSON.stringify(lista));
+export async function crearCategoria(nombre) {
+    const { data } = await productosApi.post(RUTA, {
+        nombre: nombre.trim()
+    });
+
+    return data;
 }
 
-export function listarCategorias() {
-  return leer();
+export async function actualizarCategoria(id, nombre) {
+    const { data } = await productosApi.put(`${RUTA}/${id}`, {
+        nombre: nombre.trim()
+    });
+
+    return data;
 }
 
-export function crearCategoria(nombre) {
-  const lista = leer();
-  const nombreTrim = nombre.trim();
-  if (!lista.some((c) => c.toLowerCase() === nombreTrim.toLowerCase())) {
-    const nuevaLista = [...lista, nombreTrim];
-    guardar(nuevaLista);
-    return nuevaLista;
-  }
-  return lista;
-}
-
-export function actualizarCategoria(nombreAntiguo, nombreNuevo) {
-  const lista = leer();
-  const nuevoTrim = nombreNuevo.trim();
-  const nuevaLista = lista.map((c) => (c === nombreAntiguo ? nuevoTrim : c));
-  guardar(nuevaLista);
-  return nuevaLista;
-}
-
-export function eliminarCategoria(nombre) {
-  const lista = leer();
-  const nuevaLista = lista.filter((c) => c !== nombre);
-  guardar(nuevaLista);
-  return nuevaLista;
+export async function eliminarCategoria(id) {
+    await productosApi.delete(`${RUTA}/${id}`);
 }

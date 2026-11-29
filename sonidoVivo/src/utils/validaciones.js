@@ -78,14 +78,31 @@ export function validarRol(rol) {
   return '';
 }
 
-export function validarNombreCategoria(nombre, categoriasExistentes = [], categoriaActual = null) {
-  if (!nombre || !nombre.trim()) return 'El nombre de la categoría es obligatorio.';
-  if (nombre.trim().length < 3) return 'Debe tener al menos 3 caracteres.';
-  
+export function validarNombreCategoria(
+  nombre,
+  categoriasExistentes = [],
+  categoriaActual = null
+) {
+  if (!nombre || !nombre.trim()) {
+    return 'El nombre de la categoría es obligatorio.';
+  }
+
+  if (nombre.trim().length < 2) {
+    return 'Debe tener al menos 2 caracteres.';
+  }
+
+  if (nombre.trim().length > 80) {
+    return 'Debe tener como máximo 80 caracteres.';
+  }
+
   const existe = categoriasExistentes.some(
-    (c) => c.toLowerCase() === nombre.trim().toLowerCase() && c.toLowerCase() !== (categoriaActual || '').toLowerCase()
+    c => c.toLowerCase() === nombre.trim().toLowerCase()
+      && c.toLowerCase() !== (categoriaActual || '').toLowerCase()
   );
-  if (existe) return 'Esta categoría ya existe.';
+
+  if (existe) {
+    return 'Esta categoría ya existe.';
+  }
 
   return '';
 }

@@ -15,7 +15,7 @@ import TablaCategoria from '../components/organisms/TablaCategoria';
 import { ResumenPedido } from '../components/molecules/ResumenPedido';
 import EncabezadoPanel from '../components/molecules/EncabezadoPanel';
 import * as usuarioService from '../service/usuarioService.js';
-import { listarCategoriasCatalogo } from '../service/productoService';
+
 import * as categoriaService from '../service/categoriaService.js';
 import { usePedidosGestion } from '../hooks/useMisPedidos';
 import { resumenPedido } from '../service/pedidoService';
@@ -25,19 +25,18 @@ import {
   validarCorreo,
   validarContrasena,
   validarConfirmarContrasena,
-  validarRol,
   validarNombreCategoria
 } from '../utils/validaciones.js';
 
 export default function AdminProductos(props) {
-  const { productos, error: errorCatalogo, crear, actualizar, eliminar } = useProductos();
+  const { productos, error: errorCatalogo, crear, actualizar, eliminar, recargarProductos } = useProductos();
 
   const [umbralStock] = useState(5);
   const [errorGeneral, setErrorGeneral] = useState('');
 
   const [umbralCritico, setUmbralCritico] = useState(5);
 
-  const [categorias, setCategorias] = useState(() => categoriaService.listarCategorias());
+  const [categorias, setCategorias] = useState([]);
   const [catNombre, setCatNombre] = useState('');
   const [catEnEdicion, setCatEnEdicion] = useState(null);
   const [catError, setCatError] = useState('');
@@ -45,13 +44,12 @@ export default function AdminProductos(props) {
   const [guardandoProducto, setGuardandoProducto] = useState(false);
   const [idEnEdicion, setIdEnEdicion] = useState(null);
   const [errores, setErrores] = useState({});
-  const [categoriasCatalogo, setCategoriasCatalogo] = useState([]);
   const [estadoCategorias, setEstadoCategorias] = useState('Cargando categorías…');
   useEffect(() => {
     const controller = new AbortController();
-    listarCategoriasCatalogo(controller.signal).then(lista => {
+    categoriaService.listarCategorias(controller.signal).then(lista => {
       if (controller.signal.aborted) return;
-      setCategoriasCatalogo(lista);
+      setCategorias(lista);
       setEstadoCategorias(lista.length ? '' : 'No hay categorías registradas.');
     }).catch(error => {
       if (!controller.signal.aborted) setEstadoCategorias(obtenerMensajeError(error));
@@ -101,8 +99,8 @@ export default function AdminProductos(props) {
 
   function activarEdicionCategoria(cat) {
     setErrorGeneral('');
-    setCatEnEdicion(cat);
-    setCatNombre(cat);
+    setCatEnEdicion(cat.idCategoria);
+    setCatNombre(cat.nombre);
     setCatError('');
   }
 
@@ -113,33 +111,51 @@ export default function AdminProductos(props) {
     setCatError('');
   }
 
-  function guardarCategoria(e) {
+  async function cargarCategorias() {
+    const lista = await categoriaService.listarCategorias();
+    setCategorias(lista);
+    setEstadoCategorias(lista.length ? '' : 'No hay categorías registradas.');
+  }
+
+  async function guardarCategoria(e) {
     e.preventDefault();
     setErrorGeneral('');
+    setCatError('');
 
-    const err = validarNombreCategoria(catNombre, categorias, catEnEdicion);
+    const categoriaActual = categorias.find(cat => cat.idCategoria === catEnEdicion);
+    const err = validarNombreCategoria(
+      catNombre,
+      categorias.map(cat => cat.nombre),
+      categoriaActual?.nombre ?? null
+    );
     if (err) {
       setCatError(err);
       return;
     }
 
-    if (catEnEdicion !== null) {
-      categoriaService.actualizarCategoria(catEnEdicion, catNombre.trim());
-    } else {
-      categoriaService.crearCategoria(catNombre.trim());
+    try {
+      if (catEnEdicion !== null) {
+        await categoriaService.actualizarCategoria(catEnEdicion, catNombre.trim());
+      } else {
+        await categoriaService.crearCategoria(catNombre.trim());
+      }
+      await cargarCategorias();
+      await recargarProductos();
+      cancelarEdicionCategoria();
+    } catch (error) {
+      setCatError(obtenerMensajeError(error));
     }
-
-    setCategorias(categoriaService.listarCategorias());
-    cancelarEdicionCategoria();
   }
 
-  function eliminarCategoriaHandler(cat) {
-    
+  async function eliminarCategoriaHandler(cat) {
     setErrorGeneral('');
-    categoriaService.eliminarCategoria(cat);
-    setCategorias(categoriaService.listarCategorias());
-    if (catEnEdicion === cat) {
-      cancelarEdicionCategoria();
+    try {
+      await categoriaService.eliminarCategoria(cat.idCategoria);
+      await cargarCategorias();
+      if (catEnEdicion === cat.idCategoria) cancelarEdicionCategoria();
+      if (categoria === String(cat.idCategoria)) setCategoria('');
+    } catch (error) {
+      setErrorGeneral(obtenerMensajeError(error));
     }
   }
 
@@ -291,7 +307,7 @@ export default function AdminProductos(props) {
           </div>
           <div className="col-md-5">
             <FormularioProducto
-              guardando={guardandoProducto} categoriasCatalogo={categoriasCatalogo} estadoCategorias={estadoCategorias}
+              guardando={guardandoProducto} categoriasCatalogo={categorias} estadoCategorias={estadoCategorias}
               marca={marca} setMarca={setMarca} modelo={modelo} setModelo={setModelo}
               categoria={categoria} setCategoria={setCategoria} nombre={nombre} setNombre={setNombre} stock={stock} setStock={setStock} precio={precio} setPrecio={setPrecio} descripcion={descripcion} setDescripcion={setDescripcion} imagen={imagen} setImagen={setImagen} idEnEdicion={idEnEdicion} errores={errores} setErrores={setErrores} onGuardar={guardarProducto} onCancelar={cancelarEdicion}
             />
@@ -305,7 +321,7 @@ export default function AdminProductos(props) {
 
         <div className="row g-4 text-dark mb-5">
           <div className="col-12">
-            <h4 className="text-white border-bottom border-secondary pb-2">Categorías locales de demostración</h4>
+            <h4 className="text-white border-bottom border-secondary pb-2">Gestión de Categorías</h4>
           </div>
           <div className="col-md-5">
             <FormularioCategoria
