@@ -11,12 +11,8 @@ export default function PanelVentas(props) {
   const { productos, error: errorCatalogo, actualizarStockProducto } = useProductos();
 
   
-  const { pedidos, mensaje } = usePedidosGestion();
+  const gestion = usePedidosGestion();
   const [error, setError] = useState('');
-  const solicitudes = pedidos.map(p => ({
-    id: p.idPedido, codigo: p.codigoSeguimiento, cliente: p.idUsuario,
-    destino: p.direccionEnvio, estado: p.estadoSeguimiento, total: p.total
-  }));
   async function manejarActualizarStock(id, stock) {
     setError('');
     try {
@@ -37,7 +33,7 @@ export default function PanelVentas(props) {
           subtitulo="Gestión de Solicitudes de Despacho, Control de Envíos e Inventario de Stock" 
         />
 
-        {mensaje ? <p role="status">{mensaje}</p> : <ControlSolicitudes solicitudes={solicitudes} />}
+        <ControlSolicitudes gestion={gestion} />
         {error && <p role="alert">{error}</p>}
 
         <TablaStockVentas

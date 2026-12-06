@@ -79,6 +79,7 @@ export default function FormularioProducto(props) {
         </div>
 
         
+        <label className="d-block mb-3"><input type="checkbox" checked={props.esOferta} onChange={e => props.setEsOferta(e.target.checked)} /> Mostrar el precio vigente como oferta</label>
         <CampoMensaje
           id="prod-descripcion"
           etiqueta="Descripción"

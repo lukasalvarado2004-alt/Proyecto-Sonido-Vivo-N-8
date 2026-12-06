@@ -15,6 +15,8 @@ export function ResumenPedido(props) {
         <p className="mb-1 small"><strong>Correo:</strong> {compra.correo}</p>
       )}
       
+      <p className="mb-1 small"><strong>Entrega:</strong> {compra.modalidad === 'RETIRO' ? 'Retiro' : 'Despacho'}</p>
+      {compra.codigoSeguimiento && <p className="mb-1 small"><strong>Seguimiento:</strong> {compra.codigoSeguimiento}</p>}
       <p className="mb-2 small"><strong>Destino:</strong> {[compra.direccion, compra.comuna].filter(Boolean).join(', ')}</p>
       
       <div className="border-top border-secondary border-opacity-25 pt-2 mt-2">

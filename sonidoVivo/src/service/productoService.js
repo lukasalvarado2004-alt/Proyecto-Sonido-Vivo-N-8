@@ -17,6 +17,7 @@ function entrada({
   descripcion,
   precio,
   stock,
+  esOferta,
   imagen
 }) {
   return {
@@ -27,6 +28,7 @@ function entrada({
     descripcion,
     precio,
     stock,
+    esOferta,
     imagenUrl: imagen || null
   };
 }
@@ -56,4 +58,7 @@ export async function actualizarProducto(id, datos) {
 
 export async function eliminarProducto(id) {
   await productosApi.delete(`/productos/${id}`);
+}
+export async function actualizarStock(id, anterior, stock) {
+  await productosApi.patch('/productos/' + id + '/stock', { anterior, stock });
 }

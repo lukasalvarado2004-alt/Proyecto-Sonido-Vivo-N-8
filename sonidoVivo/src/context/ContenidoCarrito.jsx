@@ -1,13 +1,16 @@
+import { useProductos } from './ProductosContext';
 import React, { createContext, useState, useContext, useEffect } from 'react';
 
 const ContenidoCarritoContext = createContext();
 const CLAVE_CARRITO = 'sv_carrito_api_v1';
 
 export function ContenidoCarritoProvider(props) {
+  const { productos, cargando, error } = useProductos();
   const [items, setItems] = useState(() => {
     try {
       const guardado = localStorage.getItem(CLAVE_CARRITO);
-      return guardado ? JSON.parse(guardado) : [];
+      const lista = guardado ? JSON.parse(guardado) : [];
+      return Array.isArray(lista) ? lista.filter(item => item?.producto?.id && Number.isSafeInteger(item.cantidad) && item.cantidad > 0) : [];
     } catch (e) {
       return [];
     }
@@ -22,6 +25,15 @@ export function ContenidoCarritoProvider(props) {
     }
   }, [items]);
 
+  useEffect(() => {
+    if (cargando || error) return;
+    setItems(previos => previos.flatMap(item => {
+      const actual = productos.find(p => p.id === item.producto.id);
+      if (!actual || actual.stock <= 0) return [];
+      return [{ producto: actual, cantidad: Math.min(item.cantidad, actual.stock) }];
+    }));
+  }, [productos, cargando, error]);
+
   // Función para desplegar la notificación y borrarla automáticamente en 3.5s
   const notificarErrorStock = (mensaje) => {
     setMensajeErrorStock(mensaje);
@@ -31,6 +43,10 @@ export function ContenidoCarritoProvider(props) {
   };
 
   const agregarProducto = (producto) => {
+    if (!(producto.stock > 0)) {
+      notificarErrorStock('Producto sin stock disponible.');
+      return;
+    }
     setItems((prevItems) => {
       const existe = prevItems.find((item) => item.producto.id === producto.id);
       const stockMaximo = producto.stock !== undefined && producto.stock !== null 

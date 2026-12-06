@@ -27,7 +27,11 @@ export function ProductosProvider(props) {
   }, []);
   useEffect(() => {
     recargarProductos();
-    return () => lectura.current?.abort();
+    window.addEventListener('focus', recargarProductos);
+    return () => {
+      window.removeEventListener('focus', recargarProductos);
+      lectura.current?.abort();
+    };
   }, [recargarProductos]);
 
   async function crear(datos) {
@@ -42,9 +46,13 @@ export function ProductosProvider(props) {
     await servicio.eliminarProducto(id);
     await recargarProductos();
   }
-  function actualizarStockProducto(id, stock) {
+  async function actualizarStockProducto(id, stock) {
     const producto = productos.find(p => p.id === id);
-    return actualizar(id, { ...producto, stock });
+    try {
+      await servicio.actualizarStock(id, producto.stock, stock);
+    } finally {
+      await recargarProductos();
+    }
   }
   return <ProductosContext.Provider value={{ productos, cargando, error, crear, actualizar,
     eliminar, actualizarStockProducto, recargarProductos }}>{props.children}</ProductosContext.Provider>;

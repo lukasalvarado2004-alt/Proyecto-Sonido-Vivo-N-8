@@ -1,3 +1,5 @@
+import ReporteVentas from '../components/organisms/ReporteVentas';
+import ControlSolicitudes from '../components/organisms/ControlSolicitudes';
 // src/pages/AdminProductos.jsx
 import React, { useState, useEffect } from 'react';
 import { obtenerMensajeError } from '../services/obtenerMensajeError';
@@ -59,6 +61,7 @@ export default function AdminProductos(props) {
   const [categoria, setCategoria] = useState('');
   const [nombre, setNombre] = useState('');
   const [stock, setStock] = useState('');
+  const [esOferta, setEsOferta] = useState(false);
   const [precio, setPrecio] = useState('');
   const [marca, setMarca] = useState('');
   const [modelo, setModelo] = useState('');
@@ -94,7 +97,8 @@ export default function AdminProductos(props) {
   const [usrContrasena, setUsrContrasena] = useState('');
   const [usrConfirmarContrasena, setUsrConfirmarContrasena] = useState('');
 
-  const { pedidos, mensaje: mensajePedidos } = usePedidosGestion();
+  const gestion = usePedidosGestion();
+  const { pedidos, mensaje: mensajePedidos } = gestion;
   const compras = pedidos.map(p => resumenPedido(p, productos));
 
   function activarEdicionCategoria(cat) {
@@ -165,6 +169,7 @@ export default function AdminProductos(props) {
     setCategoria(String(p.idCategoria));
     setNombre(p.nombre || '');
     setStock(String(p.stock ?? ''));
+    setEsOferta(Boolean(p.esOferta));
     setPrecio(String(p.precio ?? ''));
     setMarca(p.marca ?? '');
     setModelo(p.modelo ?? '');
@@ -176,6 +181,7 @@ export default function AdminProductos(props) {
   function cancelarEdicion() {
     setErrorGeneral('');
     setIdEnEdicion(null);
+    setEsOferta(false);
     setCategoria(''); setNombre(''); 
     setMarca(''); setModelo('');
     setStock(''); setPrecio(''); setDescripcion(''); setImagen('');
@@ -191,13 +197,13 @@ export default function AdminProductos(props) {
     if (nombre.trim().length < 2 || nombre.trim().length > 150) fallos.nombre = 'Ingresa de 2 a 150 caracteres.';
     if (stock === '' || !Number.isInteger(Number(stock)) || Number(stock) < 0) fallos.stock = 'Ingresa un entero desde cero.';
     if (!/^\d{1,8}(\.\d{1,2})?$/.test(precio) || Number(precio) <= 0) fallos.precio = 'Precio positivo, hasta 8 enteros y 2 decimales.';
-    if (new TextEncoder().encode(marca.trim()).length > 200) fallos.marca = 'Máximo 200 bytes.';
-    if (new TextEncoder().encode(modelo.trim()).length > 200) fallos.modelo = 'Máximo 200 bytes.';
+    if (new TextEncoder().encode(marca.trim()).length > 100) fallos.marca = 'Máximo 100 bytes.';
+    if (new TextEncoder().encode(modelo.trim()).length > 100) fallos.modelo = 'Máximo 100 bytes.';
     if (descripcion.trim().length > 500) fallos.descripcion = 'Máximo 500 caracteres.';
     if (imagen.trim().length > 255) fallos.imagen = 'Máximo 255 caracteres.';
     setErrores(fallos);
     if (Object.keys(fallos).length) return;
-    const datos = { idCategoria: Number(categoria), nombre: nombre.trim(), marca: marca.trim(), modelo: modelo.trim(), stock: Number(stock),
+    const datos = { esOferta, idCategoria: Number(categoria), nombre: nombre.trim(), marca: marca.trim(), modelo: modelo.trim(), stock: Number(stock),
       precio: Number(precio), descripcion: descripcion.trim(), imagen: imagen.trim() };
     setGuardandoProducto(true);
     try {
@@ -307,7 +313,7 @@ export default function AdminProductos(props) {
           </div>
           <div className="col-md-5">
             <FormularioProducto
-              guardando={guardandoProducto} categoriasCatalogo={categorias} estadoCategorias={estadoCategorias}
+              esOferta={esOferta} setEsOferta={setEsOferta} guardando={guardandoProducto} categoriasCatalogo={categorias} estadoCategorias={estadoCategorias}
               marca={marca} setMarca={setMarca} modelo={modelo} setModelo={setModelo}
               categoria={categoria} setCategoria={setCategoria} nombre={nombre} setNombre={setNombre} stock={stock} setStock={setStock} precio={precio} setPrecio={setPrecio} descripcion={descripcion} setDescripcion={setDescripcion} imagen={imagen} setImagen={setImagen} idEnEdicion={idEnEdicion} errores={errores} setErrores={setErrores} onGuardar={guardarProducto} onCancelar={cancelarEdicion}
             />
@@ -363,6 +369,8 @@ export default function AdminProductos(props) {
           </div>
         </div>
 
+        <ControlSolicitudes gestion={gestion} />
+        {gestion.consultado && <ReporteVentas pedidos={pedidos} />}
         <div className="row g-4 text-dark pt-2">
           <div className="col-12">
             <h4 className="text-white border-bottom border-secondary pb-2">Pedidos de todos los clientes</h4>

@@ -1,3 +1,4 @@
+import { puntosRetiro } from '../service/puntosRetiro';
 import React, { useState, useEffect } from "react"; 
 import { Container, Row, Col } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
@@ -15,8 +16,11 @@ import { obtenerMensajeError } from '../services/obtenerMensajeError';
 
 function ConfirmarCompra(props) {
   const { items, precioTotal, vaciarCarrito } = useContenidoCarrito();
-  const { recargarProductos } = useProductos();
+  const { recargarProductos, cargando, error: errorCatalogo } = useProductos();
   
+  const [modalidad, setModalidad] = useState('DESPACHO');
+  const [punto, setPunto] = useState(0);
+  const despacho = modalidad === 'DESPACHO';
   const [enviando, setEnviando] = useState(false);
   const [errores, setErrores] = useState({});
   const [compraExitosa, setCompraExitosa] = useState(false);
@@ -42,27 +46,27 @@ function ConfirmarCompra(props) {
   }, []);
 
   async function ejecutarCompraManual() {
-    if (enviando) return;
+    if (enviando || cargando || errorCatalogo) return;
     let err = {};
     const errNom = validarNombre(formulario.nombreCompleto);
     const errCor = validarCorreo(formulario.correoElectronico);
 
     if (errNom) err.nombreCompleto = errNom;
     if (errCor) err.correoElectronico = errCor;
-    if (!formulario.direccionEnvio.trim()) err.direccionEnvio = "La dirección de envío es obligatoria.";
-    if (!formulario.ciudadComuna.trim()) err.ciudadComuna = "La ciudad o comuna es obligatoria.";
+    if (despacho && !formulario.direccionEnvio.trim()) err.direccionEnvio = "La dirección de envío es obligatoria.";
+    if (despacho && !formulario.ciudadComuna.trim()) err.ciudadComuna = "La ciudad o comuna es obligatoria.";
 
     setErrores(err);
     if (Object.keys(err).length > 0) return;
 
-    const direccion = [formulario.direccionEnvio.trim(), formulario.ciudadComuna.trim()].join(', ');
+    const direccion = !despacho ? puntosRetiro[punto].nombre + ", " + puntosRetiro[punto].direccion : [formulario.direccionEnvio.trim(), formulario.ciudadComuna.trim()].join(', ');
     if (direccion.length > 500) {
       setErrores({ direccionEnvio: 'La dirección con la comuna debe tener hasta 500 caracteres.' });
       return;
     }
     setEnviando(true);
     try {
-      const pedido = await crearPedido(direccion, items);
+      const pedido = await crearPedido(direccion, items, modalidad);
       setDatosOrdenFinal(resumenPedido(pedido, items.map(item => item.producto), {
         nombre: formulario.nombreCompleto, correo: formulario.correoElectronico
       }));
@@ -71,6 +75,7 @@ function ConfirmarCompra(props) {
       void recargarProductos();
     } catch (error) {
       setErrores({ general: obtenerMensajeError(error) });
+      if (error.response?.status === 409) void recargarProductos();
     } finally {
       setEnviando(false);
     }
@@ -130,7 +135,17 @@ function ConfirmarCompra(props) {
                     error={errores.correoElectronico}
                   />
 
-                  <CampoFormulario
+                  <label className="d-block mb-3">Modalidad de entrega
+                    <select className="form-select" value={modalidad} onChange={e => setModalidad(e.target.value)}>
+                      <option value="DESPACHO">Despacho a domicilio</option><option value="RETIRO">Retiro en tienda o punto de retiro</option>
+                    </select>
+                  </label>
+                  {!despacho && <label className="d-block">Punto de retiro
+                    <select className="form-select" value={punto} onChange={e => setPunto(Number(e.target.value))}>
+                      {puntosRetiro.map((p,i) => <option key={p.nombre} value={i}>{p.nombre} · {p.direccion}</option>)}
+                    </select>
+                  </label>}
+                  {despacho && <><CampoFormulario
                     valor={formulario.direccionEnvio}
                     alCambiar={(v) => {
                       setFormulario(p => ({ ...p, direccionEnvio: v }));
@@ -148,12 +163,13 @@ function ConfirmarCompra(props) {
                     }}
                     placeholder="Ciudad / Comuna"
                     error={errores.ciudadComuna}
-                  />
+                  /></>}
 
+                  {errorCatalogo && <p role="alert">{errorCatalogo}</p>}
                   {errores.general && <p role="alert" className="text-warning">{errores.general}</p>}
                   <div className="mt-4">
                     <Boton 
-                      disabled={enviando}
+                      disabled={enviando || cargando || Boolean(errorCatalogo)}
                       textoBoton={enviando ? "Enviando pedido…" : "CONFIRMAR PEDIDO"} 
                       variante="purple w-100 fw-bold py-2 fs-5 text-white" 
                       tipo="button" 

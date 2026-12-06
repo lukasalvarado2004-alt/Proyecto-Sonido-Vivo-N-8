@@ -1,48 +1,39 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { actualizarEstadoPedido, estadosPedido, etiquetasEstado } from '../../service/pedidoService';
+import { obtenerMensajeError } from '../../services/obtenerMensajeError';
 
-export default function ControlSolicitudes(props) {
-  const solicitudes = props.solicitudes || [];
-  return (
-    <div className="card bg-dark text-light border-secondary p-4">
-      <h3 className="h4 text-warning mb-4"> Pedidos de todos los clientes</h3>
-
-      {solicitudes.length === 0 ? (
-        <p className="text-secondary">No hay solicitudes pendientes.</p>
-      ) : (
-        <div className="table-responsive">
-          <table className="table table-dark table-hover border-secondary align-middle">
-            <thead>
-              <tr className="text-secondary">
-                <th scope="col">Código</th>
-                <th scope="col">Cliente</th>
-                <th scope="col">Destino</th>
-                <th scope="col">Total</th>
-                <th scope="col" className="col-3">Estado</th>
-              </tr>
-            </thead>
-            <tbody>
-              {solicitudes.map((sol) => {
-                const claveUnica = sol.id || sol.codigo;
-
-                return (
-                  <tr key={claveUnica}>
-                    <td className="fw-bold text-warning">{sol.codigo}</td>
-                    <td>{sol.cliente}</td>
-                    <td>{sol.destino}</td>
-                    <td>
-                      ${typeof sol.total === 'number' ? sol.total.toLocaleString('es-CL') : '0'}
-                    </td>
-                    <td>
-                    
-                      {sol.estado}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
-  );
+export default function ControlSolicitudes({ gestion }) {
+  const [ocupado, setOcupado] = useState(null);
+  const [aviso, setAviso] = useState('');
+  async function avanzar(pedido, siguiente) {
+    setOcupado(pedido.idPedido);
+    setAviso('');
+    try {
+      const actualizado = await actualizarEstadoPedido(pedido.idPedido, siguiente);
+      gestion.reemplazar(actualizado);
+      setAviso('Pedido #' + actualizado.idPedido + ' actualizado.');
+    } catch (error) {
+      setAviso(obtenerMensajeError(error));
+      gestion.recargar();
+    } finally {
+      setOcupado(null);
+    }
+  }
+  return <section className="card bg-dark text-light p-4">
+    <h2 className="h4">Gestión de pedidos</h2>
+    <button className="btn btn-outline-light align-self-start mb-3" disabled={ocupado !== null} onClick={gestion.recargar}>Actualizar lista</button>
+    <p role="status">{aviso || gestion.mensaje}</p>
+    <div className="table-responsive"><table className="table table-dark align-middle">
+      <thead><tr><th>Pedido</th><th>Cliente</th><th>Entrega</th><th>Total</th><th>Estado</th><th>Acción</th></tr></thead>
+      <tbody>{gestion.pedidos.map(p => {
+        const pasos = estadosPedido(p);
+        const actual = pasos.indexOf(p.estadoSeguimiento);
+        const siguiente = actual >= 0 && pasos[actual + 1];
+        return <tr key={p.idPedido}><td>#{p.idPedido}</td><td>#{p.idUsuario}</td>
+          <td>{p.modalidad === 'RETIRO' ? 'Retiro' : 'Despacho'} · {p.direccionEnvio}<br/>{p.codigoSeguimiento}</td>
+          <td>CLP {Number(p.total).toLocaleString('es-CL')}</td><td>{etiquetasEstado[p.estadoSeguimiento] || p.estadoSeguimiento}</td>
+          <td>{siguiente && <button className="btn btn-sm btn-warning" disabled={ocupado !== null}
+            onClick={() => avanzar(p, siguiente)}>Marcar como {etiquetasEstado[siguiente].toLowerCase()}</button>}</td></tr>;
+      })}</tbody></table></div>
+  </section>;
 }
