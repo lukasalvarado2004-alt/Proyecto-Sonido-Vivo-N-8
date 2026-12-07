@@ -274,10 +274,7 @@ export default function AdminProductos(props) {
           await usuarioService.cambiarRolUsuario(usrIdEnEdicion, rolApi);
         }
       } else {
-        const nuevo = await usuarioService.crearUsuario(datos); // por contrato se crea como CLIENTE
-        if (usrRol !== 'cliente') {
-          await usuarioService.cambiarRolUsuario(nuevo.id, usrRol === 'administrador' ? 'ADMINISTRADOR' : 'VENDEDOR');
-        }
+        await usuarioService.crearUsuarioConRol(datos, usrRol); // cuenta y rol en un solo paso
       }
       await recargarUsuarios();
       cancelarEdicionUsuario();

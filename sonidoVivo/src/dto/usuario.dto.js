@@ -8,6 +8,16 @@ export function crearUsuarioRequestDto(formulario) {
     direccion: formulario.direccion.trim(),
   };
 }
+// Contrato de POST /usuarios/admin: los mismos campos del registro más el rol.
+const ROLES_API = { administrador: 'ADMINISTRADOR', admin: 'ADMINISTRADOR', vendedor: 'VENDEDOR', ventas: 'VENDEDOR', cliente: 'CLIENTE' };
+export function rolParaApi(rol) {
+  return ROLES_API[String(rol || '').trim().toLowerCase()];
+}
+export function crearUsuarioAdminRequestDto(formulario, rol) {
+  const rolApi = rolParaApi(rol);
+  if (!rolApi) throw new Error('Rol no válido.');
+  return { ...crearUsuarioRequestDto(formulario), rol: rolApi };
+}
 export function actualizarUsuarioRequestDto(formulario) {
   return {
     nombre: formulario.nombre.trim(),

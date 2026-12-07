@@ -15,11 +15,13 @@ export default function Login(props) {
   const [correo, setCorreo] = useState('');
   const [contrasena, setContrasena] = useState('');
 
-  const [errorGeneral, setErrorGeneral] = useState('');
+  const { state } = useLocation();
+
+  const [errorGeneral, setErrorGeneral] = useState(
+    state?.sesionExpirada ? 'Tu sesión venció. Inicia sesión nuevamente.' : ''
+  );
   const [erroresCampos, setErroresCampos] = useState({});
   const [enviando, setEnviando] = useState(false);
-
-  const { state } = useLocation();
   const navigate = useNavigate();
 
   const manejarEnvio = async (e) => {
@@ -83,7 +85,7 @@ if (['/confirmar-compra', '/seguimiento'].includes(state?.origen)) {
           </div>
 
           
-          <Error mensaje={errorGeneral} variante="danger" />
+          <Error mensaje={errorGeneral} variante={state?.sesionExpirada && !erroresCampos.correo ? "warning" : "danger"} />
 
           <form onSubmit={manejarEnvio} noValidate>
             <div className="login-formulario-campos">

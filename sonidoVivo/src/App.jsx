@@ -5,6 +5,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ProductosProvider } from './context/ProductosContext';
 import { ContenidoCarritoProvider } from './context/ContenidoCarrito';
 import RutaProtegida from './routes/RutaProtegida';
+import { useSesionExpirada } from './hooks/useSesionExpirada';
 
 import Inicio from './pages/Inicio';
 import Catalogo from './pages/Catalogo';
@@ -20,6 +21,11 @@ import AdminProductos from './pages/AdminProductos';
 import PanelVentas from './pages/PanelVentas';
 import NoEncontrada from './pages/NoEncontrada';
 
+function EscuchaSesionExpirada() {
+  useSesionExpirada();
+  return null;
+}
+
 const rolesAdmin = ['admin', 'administrador'];
 const rolesVentas = [...rolesAdmin, 'ventas', 'vendedor'];
 
@@ -28,6 +34,7 @@ export default function App(props) {
     <ProductosProvider>
       <ContenidoCarritoProvider>
         <BrowserRouter basename={props.basename}>
+          <EscuchaSesionExpirada />
           <Routes>
             {/* Rutas públicas */}
             <Route path="/" element={<Inicio titulo="Inicio" />} />

@@ -1,5 +1,6 @@
 import { api } from '../services/api';
-import { crearUsuarioRequestDto, actualizarUsuarioRequestDto, normalizarUsuario } from '../dto/usuario.dto';
+import { limpiarSesion } from '../services/sesion';
+import { crearUsuarioRequestDto, crearUsuarioAdminRequestDto, actualizarUsuarioRequestDto, normalizarUsuario } from '../dto/usuario.dto';
 
 // Este service es la única capa que habla HTTP; no persiste contraseñas en localStorage.
 export async function listarUsuarios(signal) {
@@ -21,6 +22,12 @@ export async function crearUsuario(datos) {
   return normalizarUsuario(respuesta.data);
 }
 export const registrarUsuario = crearUsuario;
+
+// Solo ADMINISTRADOR: crea la cuenta ya con su rol en una sola petición.
+export async function crearUsuarioConRol(datos, rol) {
+  const respuesta = await api.post('/usuarios/admin', crearUsuarioAdminRequestDto(datos, rol));
+  return normalizarUsuario(respuesta.data);
+}
 
 export async function consultarSesion(signal) {
   const token = sessionStorage.getItem('sv_token');
@@ -72,8 +79,5 @@ export async function eliminarUsuario(id) {
   await api.delete(`/usuarios/${id}`); // 204: sin cuerpo
 }
 export function cerrarSesion() {
-  sessionStorage.removeItem('sv_token');
-  sessionStorage.removeItem('sv_sesion');
-  localStorage.removeItem('sv_sesion');
-  localStorage.removeItem('usuarioSesion');
+  limpiarSesion();
 }
